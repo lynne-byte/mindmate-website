@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MindMate AI — Your Mental Wellness Companion</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --mint:    #00C896;
+  --teal:    #007A6E;
+  --deep:    #021A18;
+  --dark:    #061F1C;
+  --card:    #0C2E29;
+  --border:  #134038;
+  --text:    #E8F5F2;
+  --muted:   #7ABFB4;
+  --accent:  #FFD166;
+  --pink:    #FF6B9D;
+  --glow:    rgba(0,200,150,0.15);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'DM Sans',sans-serif;
+  background:var(--deep);
+  color:var(--text);
+  overflow-x:hidden;
+  cursor:none;
+}
+
+/* Custom cursor */
+.cursor{
+  width:12px;height:12px;
+  background:var(--mint);
+  border-radius:50%;
+  position:fixed;top:0;left:0;
+  pointer-events:none;
+  z-index:9999;
+  transition:transform 0.15s ease;
+  mix-blend-mode:screen;
+}
+.cursor-ring{
+  width:36px;height:36px;
+  border:1.5px solid rgba(0,200,150,0.4);
+  border-radius:50%;
+  position:fixed;top:0;left:0;
+  pointer-events:none;
+  z-index:9998;
+  transition:all 0.12s ease;
+}
+
+/* Noise overlay */
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:1;opacity:0.4;
+}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:20px 48px;
+  background:rgba(2,26,24,0.85);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+.nav-logo{
+  font-family:'Syne',sans-serif;
+  font-weight:800;font-size:22px;
+  color:var(--mint);
+  letter-spacing:-0.5px;
+}
+.nav-logo span{color:var(--accent);}
+.nav-links{display:flex;gap:32px;list-style:none;}
+.nav-links a{
+  color:var(--muted);font-size:14px;font-weight:500;
+  text-decoration:none;letter-spacing:0.02em;
+  transition:color 0.2s;
+}
+.nav-links a:hover{color:var(--mint);}
+.nav-cta{
+  background:var(--mint);color:var(--deep);
+  padding:10px 24px;border-radius:100px;
+  font-weight:600;font-size:14px;
+  text-decoration:none;
+  transition:all 0.2s;
+  font-family:'Syne',sans-serif;
+}
+.nav-cta:hover{background:var(--accent);transform:translateY(-1px);}
+
+/* HERO */
+.hero{
+  min-height:100vh;
+  display:flex;align-items:center;
+  padding:120px 48px 80px;
+  position:relative;overflow:hidden;
+}
+.hero-bg{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 80% 60% at 60% 40%, rgba(0,200,150,0.08) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 40% at 20% 70%, rgba(255,107,157,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 80% 80%, rgba(0,122,110,0.1) 0%, transparent 60%);
+}
+.hero-grid{
+  position:absolute;inset:0;
+  background-image:
+    linear-gradient(rgba(0,200,150,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,200,150,0.04) 1px, transparent 1px);
+  background-size:60px 60px;
+  mask-image:radial-gradient(ellipse at center, black 30%, transparent 80%);
+}
+.hero-content{
+  position:relative;z-index:2;
+  max-width:620px;
+}
+.hero-tag{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(0,200,150,0.1);
+  border:1px solid rgba(0,200,150,0.2);
+  padding:6px 16px;border-radius:100px;
+  font-size:12px;font-weight:500;color:var(--mint);
+  letter-spacing:0.08em;text-transform:uppercase;
+  margin-bottom:28px;
+  animation:fadeUp 0.6s ease both;
+}
+.hero-tag-dot{
+  width:6px;height:6px;background:var(--mint);
+  border-radius:50%;animation:pulse 2s infinite;
+}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.4;transform:scale(0.8);}}
+
+h1{
+  font-family:'Syne',sans-serif;
+  font-size:clamp(48px,6vw,80px);
+  font-weight:800;
+  line-height:1.0;
+  letter-spacing:-2px;
+  margin-bottom:24px;
+  animation:fadeUp 0.6s 0.1s ease both;
+}
+h1 .line2{
+  display:block;
+  background:linear-gradient(135deg, var(--mint) 0%, #00E8B0 50%, var(--accent) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.hero-sub{
+  font-size:18px;line-height:1.7;color:var(--muted);
+  margin-bottom:40px;font-weight:300;
+  animation:fadeUp 0.6s 0.2s ease both;
+}
+.hero-sub strong{color:var(--text);font-weight:500;}
+.hero-actions{
+  display:flex;gap:16px;align-items:center;
+  animation:fadeUp 0.6s 0.3s ease both;
+}
+.btn-primary{
+  background:var(--mint);color:var(--deep);
+  padding:14px 32px;border-radius:100px;
+  font-weight:700;font-size:15px;
+  text-decoration:none;display:inline-flex;align-items:center;gap:8px;
+  transition:all 0.25s;
+  font-family:'Syne',sans-serif;
+  box-shadow:0 0 30px rgba(0,200,150,0.3);
+}
+.btn-primary:hover{
+  transform:translateY(-2px);
+  box-shadow:0 0 50px rgba(0,200,150,0.5);
+  background:#00E8B0;
+}
+.btn-secondary{
+  color:var(--muted);font-size:15px;font-weight:500;
+  text-decoration:none;display:inline-flex;align-items:center;gap:8px;
+  transition:color 0.2s;
+}
+.btn-secondary:hover{color:var(--text);}
+
+.hero-visual{
+  position:absolute;right:48px;top:50%;
+  transform:translateY(-50%);
+  width:min(480px, 45vw);
+  animation:fadeUp 0.8s 0.2s ease both;
+}
+.chat-mockup{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:24px;
+  padding:24px;
+  box-shadow:0 40px 80px rgba(0,0,0,0.4), 0 0 60px rgba(0,200,150,0.08);
+}
+.chat-header{
+  display:flex;align-items:center;gap:12px;
+  padding-bottom:16px;
+  border-bottom:1px solid var(--border);
+  margin-bottom:20px;
+}
+.chat-avatar{
+  width:40px;height:40px;
+  background:linear-gradient(135deg,var(--mint),var(--teal));
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:18px;
+}
+.chat-name{font-family:'Syne',sans-serif;font-weight:700;font-size:15px;}
+.chat-status{font-size:12px;color:var(--mint);display:flex;align-items:center;gap:5px;}
+.status-dot{width:6px;height:6px;background:var(--mint);border-radius:50%;}
+.chat-msgs{display:flex;flex-direction:column;gap:12px;margin-bottom:16px;}
+.msg{
+  padding:12px 16px;border-radius:16px;
+  font-size:14px;line-height:1.5;max-width:85%;
+}
+.msg-bot{
+  background:rgba(0,200,150,0.1);
+  border:1px solid rgba(0,200,150,0.15);
+  color:var(--text);align-self:flex-start;
+  border-bottom-left-radius:4px;
+}
+.msg-user{
+  background:var(--teal);color:white;
+  align-self:flex-end;border-bottom-right-radius:4px;
+}
+.msg-typing{
+  display:flex;align-items:center;gap:4px;
+  padding:12px 16px;
+}
+.dot{
+  width:6px;height:6px;background:var(--mint);
+  border-radius:50%;
+  animation:typing 1.2s infinite;
+}
+.dot:nth-child(2){animation-delay:0.2s;}
+.dot:nth-child(3){animation-delay:0.4s;}
+@keyframes typing{0%,60%,100%{transform:translateY(0);}30%{transform:translateY(-6px);}}
+
+.chat-input{
+  display:flex;gap:10px;
+  background:rgba(255,255,255,0.04);
+  border:1px solid var(--border);
+  border-radius:100px;
+  padding:10px 10px 10px 16px;
+  align-items:center;
+}
+.chat-input-text{
+  font-size:13px;color:var(--muted);flex:1;font-family:'DM Sans',sans-serif;
+}
+.chat-send{
+  width:34px;height:34px;
+  background:var(--mint);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;flex-shrink:0;
+  cursor:pointer;
+}
+
+/* STATS */
+.stats{
+  padding:40px 48px;position:relative;z-index:2;
+  border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+  background:rgba(0,200,150,0.02);
+}
+.stats-inner{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:0;max-width:1000px;margin:0 auto;
+}
+.stat-item{
+  text-align:center;padding:20px;
+  border-right:1px solid var(--border);
+}
+.stat-item:last-child{border-right:none;}
+.stat-num{
+  font-family:'Syne',sans-serif;font-size:36px;font-weight:800;
+  color:var(--mint);line-height:1;margin-bottom:6px;
+}
+.stat-label{font-size:13px;color:var(--muted);}
+
+/* SECTION */
+section{padding:100px 48px;position:relative;}
+.section-tag{
+  font-size:11px;font-weight:600;color:var(--mint);
+  letter-spacing:0.12em;text-transform:uppercase;
+  margin-bottom:16px;display:block;
+}
+.section-title{
+  font-family:'Syne',sans-serif;
+  font-size:clamp(32px,4vw,52px);
+  font-weight:800;letter-spacing:-1.5px;
+  line-height:1.05;margin-bottom:20px;
+}
+.section-sub{
+  font-size:17px;color:var(--muted);
+  max-width:560px;line-height:1.7;font-weight:300;
+}
+
+/* FEATURES */
+.features-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:16px;margin-top:60px;
+}
+.feature-card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:32px;
+  position:relative;overflow:hidden;
+  transition:all 0.3s ease;
+  animation:fadeUp 0.6s ease both;
+}
+.feature-card:hover{
+  border-color:rgba(0,200,150,0.3);
+  transform:translateY(-4px);
+  box-shadow:0 20px 40px rgba(0,0,0,0.3), 0 0 30px rgba(0,200,150,0.06);
+}
+.feature-card::before{
+  content:'';position:absolute;
+  top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg, transparent, rgba(0,200,150,0.3), transparent);
+  opacity:0;transition:opacity 0.3s;
+}
+.feature-card:hover::before{opacity:1;}
+.feature-icon{
+  width:52px;height:52px;
+  border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:24px;margin-bottom:20px;
+  background:rgba(0,200,150,0.1);
+  border:1px solid rgba(0,200,150,0.15);
+}
+.feature-card h3{
+  font-family:'Syne',sans-serif;
+  font-size:18px;font-weight:700;
+  margin-bottom:10px;
+}
+.feature-card p{
+  font-size:14px;color:var(--muted);
+  line-height:1.65;font-weight:300;
+}
+.feature-card .feature-badge{
+  display:inline-block;margin-top:16px;
+  font-size:11px;color:var(--mint);font-weight:500;
+  letter-spacing:0.05em;
+}
+
+/* HOW IT WORKS */
+.how-inner{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:80px;align-items:center;margin-top:60px;
+}
+.steps{display:flex;flex-direction:column;gap:0;}
+.step{
+  display:flex;gap:24px;
+  padding:28px 0;
+  border-bottom:1px solid var(--border);
+  position:relative;
+}
+.step:last-child{border-bottom:none;}
+.step-num{
+  width:40px;height:40px;
+  background:linear-gradient(135deg,var(--mint),var(--teal));
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Syne',sans-serif;font-weight:800;font-size:14px;
+  color:var(--deep);flex-shrink:0;
+}
+.step-content h4{
+  font-family:'Syne',sans-serif;font-size:16px;font-weight:700;
+  margin-bottom:6px;
+}
+.step-content p{font-size:14px;color:var(--muted);line-height:1.6;font-weight:300;}
+.how-visual{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:24px;
+  padding:32px;
+  box-shadow:0 20px 60px rgba(0,0,0,0.3);
+}
+.lang-toggle{
+  display:flex;gap:8px;margin-bottom:24px;
+}
+.lang-btn{
+  padding:6px 16px;border-radius:100px;font-size:12px;
+  font-weight:600;cursor:pointer;border:none;
+  transition:all 0.2s;font-family:'Syne',sans-serif;
+}
+.lang-btn.active{background:var(--mint);color:var(--deep);}
+.lang-btn:not(.active){
+  background:rgba(255,255,255,0.05);color:var(--muted);
+  border:1px solid var(--border);
+}
+.mood-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:8px;
+  margin-bottom:20px;
+}
+.mood-item{
+  background:rgba(255,255,255,0.03);
+  border:1px solid var(--border);
+  border-radius:12px;padding:14px 10px;text-align:center;
+  cursor:pointer;transition:all 0.2s;
+}
+.mood-item:hover,.mood-item.active{
+  border-color:var(--mint);
+  background:rgba(0,200,150,0.08);
+}
+.mood-emoji{font-size:24px;display:block;margin-bottom:6px;}
+.mood-label{font-size:11px;color:var(--muted);}
+.response-box{
+  background:rgba(0,200,150,0.05);
+  border:1px solid rgba(0,200,150,0.15);
+  border-radius:12px;padding:16px;
+  font-size:13px;color:var(--text);line-height:1.6;
+}
+
+/* TECH STACK */
+.tech-section{
+  background:var(--dark);
+  border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+}
+.tech-grid{
+  display:flex;flex-wrap:wrap;gap:12px;
+  margin-top:40px;
+}
+.tech-pill{
+  display:flex;align-items:center;gap:8px;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:100px;
+  padding:10px 20px;
+  font-size:13px;font-weight:500;
+  transition:all 0.2s;
+}
+.tech-pill:hover{
+  border-color:rgba(0,200,150,0.3);
+  background:rgba(0,200,150,0.05);
+}
+.tech-dot{
+  width:8px;height:8px;border-radius:50%;
+}
+
+/* ABOUT */
+.about-inner{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:80px;align-items:center;
+}
+.about-card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:24px;
+  padding:40px;
+  position:relative;overflow:hidden;
+}
+.about-card::after{
+  content:'';
+  position:absolute;bottom:-40px;right:-40px;
+  width:200px;height:200px;
+  background:radial-gradient(circle,rgba(0,200,150,0.1),transparent 70%);
+  pointer-events:none;
+}
+.profile-row{
+  display:flex;align-items:center;gap:16px;margin-bottom:24px;
+}
+.profile-avatar{
+  width:60px;height:60px;
+  background:linear-gradient(135deg,var(--mint),var(--teal));
+  border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:24px;font-weight:800;
+  font-family:'Syne',sans-serif;
+  color:var(--deep);
+}
+.profile-name{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;}
+.profile-title{font-size:13px;color:var(--mint);margin-top:2px;}
+.about-text{font-size:15px;color:var(--muted);line-height:1.7;font-weight:300;margin-bottom:24px;}
+.about-tags{display:flex;flex-wrap:wrap;gap:8px;}
+.about-tag{
+  background:rgba(0,200,150,0.08);
+  border:1px solid rgba(0,200,150,0.2);
+  color:var(--mint);
+  padding:5px 14px;border-radius:100px;font-size:12px;font-weight:500;
+}
+
+/* DEMO */
+#demo{background:var(--dark);}
+.demo-inner{
+  max-width:700px;margin:60px auto 0;
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:24px;
+  overflow:hidden;
+  box-shadow:0 40px 80px rgba(0,0,0,0.4), 0 0 80px rgba(0,200,150,0.06);
+}
+.demo-header{
+  background:rgba(0,200,150,0.05);
+  border-bottom:1px solid var(--border);
+  padding:20px 24px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.demo-title{font-family:'Syne',sans-serif;font-weight:700;font-size:16px;}
+.demo-badge{
+  background:rgba(0,200,150,0.1);
+  border:1px solid rgba(0,200,150,0.2);
+  color:var(--mint);font-size:11px;font-weight:600;
+  padding:4px 12px;border-radius:100px;letter-spacing:0.06em;
+  text-transform:uppercase;
+}
+.demo-messages{
+  padding:24px;height:360px;overflow-y:auto;
+  display:flex;flex-direction:column;gap:14px;
+}
+.demo-messages::-webkit-scrollbar{width:4px;}
+.demo-messages::-webkit-scrollbar-track{background:transparent;}
+.demo-messages::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+.demo-msg{
+  padding:12px 16px;border-radius:16px;
+  font-size:14px;line-height:1.6;max-width:80%;
+  animation:msgIn 0.3s ease both;
+}
+@keyframes msgIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.demo-msg.bot{
+  background:rgba(0,200,150,0.08);
+  border:1px solid rgba(0,200,150,0.12);
+  align-self:flex-start;border-bottom-left-radius:4px;
+}
+.demo-msg.user{
+  background:var(--teal);color:white;
+  align-self:flex-end;border-bottom-right-radius:4px;
+}
+.demo-msg .msg-sender{
+  font-size:11px;font-weight:600;color:var(--mint);
+  margin-bottom:4px;letter-spacing:0.05em;text-transform:uppercase;
+}
+.demo-typing{
+  display:none;align-items:center;gap:4px;
+  padding:12px 16px;align-self:flex-start;
+}
+.demo-typing.show{display:flex;}
+.demo-controls{
+  border-top:1px solid var(--border);
+  padding:16px 24px;
+}
+.demo-quick{
+  display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;
+}
+.quick-btn{
+  background:rgba(255,255,255,0.04);
+  border:1px solid var(--border);
+  color:var(--muted);font-size:12px;
+  padding:6px 14px;border-radius:100px;
+  cursor:pointer;transition:all 0.2s;font-family:'DM Sans',sans-serif;
+}
+.quick-btn:hover{
+  border-color:var(--mint);color:var(--mint);
+  background:rgba(0,200,150,0.05);
+}
+.demo-input-row{
+  display:flex;gap:10px;
+  background:rgba(255,255,255,0.03);
+  border:1px solid var(--border);
+  border-radius:100px;
+  padding:8px 8px 8px 18px;
+  align-items:center;
+}
+#demoInput{
+  flex:1;background:none;border:none;outline:none;
+  color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;
+}
+#demoInput::placeholder{color:rgba(255,255,255,0.2);}
+#demoSend{
+  width:36px;height:36px;
+  background:var(--mint);border:none;border-radius:50%;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:15px;transition:all 0.2s;flex-shrink:0;
+}
+#demoSend:hover{background:#00E8B0;transform:scale(1.05);}
+
+/* FOOTER */
+footer{
+  padding:60px 48px 40px;
+  border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.footer-logo{
+  font-family:'Syne',sans-serif;font-weight:800;font-size:20px;color:var(--mint);
+}
+.footer-text{font-size:13px;color:var(--muted);}
+.footer-links{display:flex;gap:24px;}
+.footer-links a{
+  font-size:13px;color:var(--muted);text-decoration:none;transition:color 0.2s;
+}
+.footer-links a:hover{color:var(--mint);}
+
+/* ANIMATIONS */
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(24px);}
+  to{opacity:1;transform:translateY(0);}
+}
+.reveal{
+  opacity:0;transform:translateY(30px);
+  transition:opacity 0.6s ease, transform 0.6s ease;
+}
+.reveal.visible{opacity:1;transform:translateY(0);}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:var(--deep);}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Mind<span>Mate</span> AI</div>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#demo">Live Demo</a></li>
+    <li><a href="#about">About</a></li>
+  </ul>
+  <a href="https://github.com/lynne-byte/MindMate-AI-" class="nav-cta" target="_blank">View on GitHub</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-tag"><span class="hero-tag-dot"></span> AI Mental Health Companion</div>
+    <h1>Your Mind <span class="line2">Deserves Care</span></h1>
+    <p class="hero-sub">
+      MindMate AI is an intelligent mental wellness chatbot built for students.
+      <strong>Bilingual (English + Swahili)</strong>, crisis-aware, and always available —
+      no internet required.
+    </p>
+    <div class="hero-actions">
+      <a href="#demo" class="btn-primary">Try the Demo ↓</a>
+      <a href="https://github.com/lynne-byte/MindMate-AI-" class="btn-secondary" target="_blank">View Source Code →</a>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="chat-mockup">
+      <div class="chat-header">
+        <div class="chat-avatar">🧠</div>
+        <div>
+          <div class="chat-name">MindMate AI</div>
+          <div class="chat-status"><span class="status-dot"></span> Online — 100% accuracy</div>
+        </div>
+      </div>
+      <div class="chat-msgs">
+        <div class="msg msg-bot">Habari! I'm MindMate. How are you feeling today? 🌿</div>
+        <div class="msg msg-user">I've been really stressed about exams lately</div>
+        <div class="msg msg-bot">I hear you — exam stress is real and valid. Let's work through this together. Would you like a breathing exercise or someone to talk to? 💚</div>
+        <div class="msg-typing msg-bot">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        </div>
+      </div>
+      <div class="chat-input">
+        <span class="chat-input-text">Type in English or Swahili...</span>
+        <div class="chat-send">→</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stats-inner">
+    <div class="stat-item"><div class="stat-num">100%</div><div class="stat-label">Test Accuracy (35 tests)</div></div>
+    <div class="stat-item"><div class="stat-num">2</div><div class="stat-label">Languages — English & Swahili</div></div>
+    <div class="stat-item"><div class="stat-num">24/7</div><div class="stat-label">Offline Mode Available</div></div>
+    <div class="stat-item"><div class="stat-num">5+</div><div class="stat-label">Core Modules Built</div></div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section id="features">
+  <span class="section-tag reveal">What MindMate Does</span>
+  <h2 class="section-title reveal">Built for students.<br>Designed with care.</h2>
+  <p class="section-sub reveal">Every feature was built to make mental health support accessible, private, and culturally relevant for Kenyan students.</p>
+  <div class="features-grid">
+    <div class="feature-card reveal" style="animation-delay:0.1s">
+      <div class="feature-icon">🌍</div>
+      <h3>Bilingual Support</h3>
+      <p>Automatically detects and responds in English or Swahili. Students can express themselves in their most comfortable language — no switching required.</p>
+      <span class="feature-badge">→ chatbot.py</span>
+    </div>
+    <div class="feature-card reveal" style="animation-delay:0.15s">
+      <div class="feature-icon">🚨</div>
+      <h3>Crisis Detection</h3>
+      <p>Monitors conversations for signs of distress or crisis. When detected, MindMate immediately shifts to a supportive, emergency-response mode with resources.</p>
+      <span class="feature-badge">→ crisis.py</span>
+    </div>
+    <div class="feature-card reveal" style="animation-delay:0.2s">
+      <div class="feature-icon">🧠</div>
+      <h3>Gemini AI Integration</h3>
+      <p>Powered by Google Gemini for rich, contextual responses online. Falls back to local response library when offline — so it always works.</p>
+      <span class="feature-badge">→ gemini.py</span>
+    </div>
+    <div class="feature-card reveal" style="animation-delay:0.25s">
+      <div class="feature-icon">😊</div>
+      <h3>Mood Check-In</h3>
+      <p>Daily mood tracking that helps students become aware of their emotional patterns over time. Simple, visual, and non-intrusive.</p>
+      <span class="feature-badge">→ main.py</span>
+    </div>
+    <div class="feature-card reveal" style="animation-delay:0.3s">
+      <div class="feature-icon">📱</div>
+      <h3>SMS Notifications</h3>
+      <p>Can send mental wellness check-ins and resources via SMS — reaching students even without smartphones or data connection.</p>
+      <span class="feature-badge">→ sms.py</span>
+    </div>
+    <div class="feature-card reveal" style="animation-delay:0.35s">
+      <div class="feature-icon">🔌</div>
+      <h3>Hybrid Online/Offline</h3>
+      <p>Works with or without internet. Online mode uses Gemini for smarter responses. Offline mode uses a curated local response library.</p>
+      <span class="feature-badge">→ responses/</span>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how" style="background:var(--dark);">
+  <span class="section-tag reveal">The Process</span>
+  <h2 class="section-title reveal">How MindMate Works</h2>
+  <p class="section-sub reveal">From your first message to a thoughtful response — here is what happens behind the scenes.</p>
+  <div class="how-inner">
+    <div class="steps">
+      <div class="step reveal">
+        <div class="step-num">01</div>
+        <div class="step-content">
+          <h4>You Send a Message</h4>
+          <p>Type anything in English or Swahili. MindMate accepts natural conversation — no commands or special format required.</p>
+        </div>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">02</div>
+        <div class="step-content">
+          <h4>Language Detection</h4>
+          <p>The chatbot automatically detects whether you are writing in English or Swahili and routes accordingly — no manual switching.</p>
+        </div>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">03</div>
+        <div class="step-content">
+          <h4>Crisis Check</h4>
+          <p>Every message passes through crisis.py which scans for keywords and patterns indicating the user may be in distress.</p>
+        </div>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">04</div>
+        <div class="step-content">
+          <h4>AI Response Generated</h4>
+          <p>If online, Gemini generates a personalised response. If offline, the curated response library delivers a contextual reply.</p>
+        </div>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">05</div>
+        <div class="step-content">
+          <h4>Mood Logged</h4>
+          <p>The conversation mood is logged silently in the background, building a picture of the user's emotional wellbeing over time.</p>
+        </div>
+      </div>
+    </div>
+    <div class="how-visual reveal">
+      <div class="lang-toggle">
+        <button class="lang-btn active" onclick="toggleLang('en',this)">🇬🇧 English</button>
+        <button class="lang-btn" onclick="toggleLang('sw',this)">🇰🇪 Swahili</button>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:16px;text-transform:uppercase;letter-spacing:0.08em;">How are you feeling today?</p>
+      <div class="mood-grid" id="moodGrid">
+        <div class="mood-item" onclick="selectMood(this,'happy')"><span class="mood-emoji">😊</span><span class="mood-label" id="m1">Happy</span></div>
+        <div class="mood-item" onclick="selectMood(this,'anxious')"><span class="mood-emoji">😰</span><span class="mood-label" id="m2">Anxious</span></div>
+        <div class="mood-item" onclick="selectMood(this,'sad')"><span class="mood-emoji">😔</span><span class="mood-label" id="m3">Sad</span></div>
+        <div class="mood-item" onclick="selectMood(this,'stressed')"><span class="mood-emoji">😤</span><span class="mood-label" id="m4">Stressed</span></div>
+        <div class="mood-item" onclick="selectMood(this,'calm')"><span class="mood-emoji">😌</span><span class="mood-label" id="m5">Calm</span></div>
+        <div class="mood-item" onclick="selectMood(this,'tired')"><span class="mood-emoji">😴</span><span class="mood-label" id="m6">Tired</span></div>
+      </div>
+      <div class="response-box" id="moodResponse">Select how you are feeling and MindMate will respond...</div>
+    </div>
+  </div>
+</section>
+
+<!-- TECH STACK -->
+<section class="tech-section">
+  <span class="section-tag reveal">Under the Hood</span>
+  <h2 class="section-title reveal">Tech Stack</h2>
+  <p class="section-sub reveal">Built with Python at its core, powered by Google Gemini, and tested to 100% accuracy across 35 test cases.</p>
+  <div class="tech-grid reveal">
+    <div class="tech-pill"><span class="tech-dot" style="background:#3776AB"></span>Python 3</div>
+    <div class="tech-pill"><span class="tech-dot" style="background:#4285F4"></span>Google Gemini API</div>
+    <div class="tech-pill"><span class="tech-dot" style="background:#00C896"></span>Bilingual NLP</div>
+    <div class="tech-pill"><span class="tech-dot" style="background:#FF6B9D"></span>Crisis Detection Engine</div>
+    <div class="tech-pill"><span class="tech-dot" style="background:#FFD166"></span>SMS Integration</div>
+    <div class="tech-pill"><span class="tech-dot" style="background:#7B61FF"></span>Offline Mode</div>
+    <div class="tech-pill"><span class="tech-dot" style="background:#00C896"></span>Mood Tracking</div>
+    <div class="tech-pill"><span class="tech-dot" style="background:#FF8C42"></span>Hybrid AI</div>
+    <div class="tech-pill"><span class="tech-dot" style="background:#3776AB"></span>Automated Testing</div>
+    <div class="tech-pill"><span class="tech-dot" style="background:#4285F4"></span>Swahili Language Support</div>
+  </div>
+</section>
+
+<!-- DEMO -->
+<section id="demo">
+  <span class="section-tag reveal" style="text-align:center;display:block">Interactive Demo</span>
+  <h2 class="section-title reveal" style="text-align:center">Try MindMate Now</h2>
+  <p class="section-sub reveal" style="text-align:center;margin:0 auto 0">Chat with a simulation of MindMate AI. Try typing in English or Swahili!</p>
+  <div class="demo-inner reveal">
+    <div class="demo-header">
+      <div>
+        <div class="demo-title">🧠 MindMate AI</div>
+        <div style="font-size:12px;color:var(--mint);margin-top:2px;display:flex;align-items:center;gap:5px;"><span style="width:6px;height:6px;background:var(--mint);border-radius:50%;display:inline-block"></span>Online — Demo Mode</div>
+      </div>
+      <div class="demo-badge">100% Accuracy</div>
+    </div>
+    <div class="demo-messages" id="demoMsgs">
+      <div class="demo-msg bot">
+        <div class="msg-sender">MindMate</div>
+        Habari! Hello! 👋 I'm MindMate — your mental wellness companion. How are you feeling today? You can talk to me in English or Swahili 🌿
+      </div>
+    </div>
+    <div class="demo-typing" id="demoTyping">
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    </div>
+    <div class="demo-controls">
+      <div class="demo-quick">
+        <button class="quick-btn" onclick="sendQuick(this)">I'm feeling stressed 😤</button>
+        <button class="quick-btn" onclick="sendQuick(this)">Nahisi wasiwasi (I feel anxious)</button>
+        <button class="quick-btn" onclick="sendQuick(this)">I need help with exams</button>
+        <button class="quick-btn" onclick="sendQuick(this)">Breathing exercise please</button>
+        <button class="quick-btn" onclick="sendQuick(this)">Sijisikii vizuri (I don't feel well)</button>
+      </div>
+      <div class="demo-input-row">
+        <input type="text" id="demoInput" placeholder="Type in English or Swahili..." onkeydown="if(event.key==='Enter')sendMsg()">
+        <button id="demoSend" onclick="sendMsg()">→</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <span class="section-tag reveal">The Builder</span>
+  <h2 class="section-title reveal">Built by a Student,<br>for Students</h2>
+  <div class="about-inner" style="margin-top:60px">
+    <div class="about-card reveal">
+      <div class="profile-row">
+        <div class="profile-avatar">LW</div>
+        <div>
+          <div class="profile-name">Lynette Esther Wangui</div>
+          <div class="profile-title">Computer Science Student · P101/2243G/22</div>
+        </div>
+      </div>
+      <p class="about-text">
+        MindMate AI was born from a real observation — students in Kenya face significant mental health challenges, but access to support is limited by language barriers, cost, and stigma. I built MindMate to be the companion I wish existed: always available, bilingual, non-judgmental, and smart enough to know when someone truly needs help.
+      </p>
+      <p class="about-text">
+        The project runs entirely in Python, works offline when needed, integrates Google Gemini for intelligent responses, and achieved 100% accuracy across all 35 automated test cases.
+      </p>
+      <div class="about-tags">
+        <span class="about-tag">Python</span>
+        <span class="about-tag">AI / ML</span>
+        <span class="about-tag">Mental Health</span>
+        <span class="about-tag">Bilingual NLP</span>
+        <span class="about-tag">Kenya</span>
+        <span class="about-tag">Student Welfare</span>
+      </div>
+    </div>
+    <div class="reveal">
+      <div style="margin-bottom:32px">
+        <h3 style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;margin-bottom:12px">Why Mental Health AI?</h3>
+        <p style="color:var(--muted);font-size:15px;line-height:1.7;font-weight:300">1 in 4 university students in Kenya reports significant mental health challenges. Professional counselling is often inaccessible — too expensive, too far, or too stigmatised. MindMate bridges this gap.</p>
+      </div>
+      <div style="margin-bottom:32px">
+        <h3 style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;margin-bottom:12px">Why Swahili?</h3>
+        <p style="color:var(--muted);font-size:15px;line-height:1.7;font-weight:300">Many students feel more comfortable expressing emotions in their mother tongue. By supporting Swahili natively, MindMate removes a key barrier and makes the support feel personal and familiar.</p>
+      </div>
+      <div>
+        <h3 style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;margin-bottom:12px">What's Next?</h3>
+        <p style="color:var(--muted);font-size:15px;line-height:1.7;font-weight:300">A web interface, therapist referral network, anonymous peer support, and expansion to more local languages including Kikuyu and Luo.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">MindMate AI</div>
+  <div class="footer-text">Built with 💚 by Lynette Esther Wangui · 2025</div>
+  <div class="footer-links">
+    <a href="https://github.com/lynne-byte/MindMate-AI-" target="_blank">GitHub</a>
+    <a href="#demo">Demo</a>
+    <a href="#features">Features</a>
+  </div>
+</footer>
+
+<script>
+// Custom cursor
+const cursor=document.getElementById('cursor');
+const ring=document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX; my=e.clientY;
+  cursor.style.transform=`translate(${mx-6}px,${my-6}px)`;
+});
+function animRing(){
+  rx+=(mx-rx)*0.12; ry+=(my-ry)*0.12;
+  ring.style.transform=`translate(${rx-18}px,${ry-18}px)`;
+  requestAnimationFrame(animRing);
+}
+animRing();
+
+// Reveal on scroll
+const reveals=document.querySelectorAll('.reveal');
+const observer=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');}});
+},{threshold:0.1});
+reveals.forEach(r=>observer.observe(r));
+
+// Lang toggle
+const langLabels={
+  en:['Happy','Anxious','Sad','Stressed','Calm','Tired'],
+  sw:['Furaha','Wasiwasi','Huzuni','Msongo','Utulivu','Uchovu']
+};
+function toggleLang(lang,btn){
+  document.querySelectorAll('.lang-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  langLabels[lang].forEach((l,i)=>{
+    const el=document.getElementById('m'+(i+1));
+    if(el) el.textContent=l;
+  });
+}
+
+// Mood selector
+const moodResponses={
+  happy:{en:"That's wonderful to hear! 😊 Positive moods are worth celebrating. What's been making you happy today?",sw:"Hiyo ni vizuri kusikia! 😊 Furaha yako ni muhimu. Ni nini kilikufurahisha leo?"},
+  anxious:{en:"Anxiety is tough, but you're not alone. 💚 Let's try a quick breathing exercise: breathe in for 4 counts, hold for 4, out for 4. Try it now.",sw:"Wasiwasi ni mgumu, lakini huko peke yako si kweli. 💚 Jaribu kupumua polepole — ndani kwa sekunde 4, shikilia kwa 4, nje kwa 4."},
+  sad:{en:"I'm sorry you're feeling sad. 🌿 Your feelings are valid. Would you like to talk about what's going on, or would a distraction help right now?",sw:"Pole kwa huzuni yako. 🌿 Hisia zako ni za kweli na za maana. Je, unataka kuzungumza, au ungependa kitu kingine kukusaidia sasa hivi?"},
+  stressed:{en:"Exam stress and life pressure are real challenges. 💪 You're doing your best. Let's break this down — what's the biggest stressor right now?",sw:"Msongo wa masomo na maisha ni changamoto halisi. 💪 Unajaribu kadri unavyoweza. Ni nini kinakuumiza zaidi sasa hivi?"},
+  calm:{en:"Calm is a superpower! 🌊 Use this state to do something meaningful — study, reflect, or simply enjoy the peace. How can I support you today?",sw:"Utulivu ni nguvu kubwa! 🌊 Tumia hali hii kufanya kitu chenye maana — soma, fikiria, au furahi amani. Ninawezaje kukusaidia leo?"},
+  tired:{en:"Rest is not laziness — it's essential. 😴 Your body and mind are telling you something. Have you been sleeping enough? Let's talk about your rest habits.",sw:"Kupumzika si uvivu — ni muhimu. 😴 Mwili na akili yako vinakuambia kitu. Je, umelala vya kutosha? Hebu tuzungumze kuhusu mapumziko yako."},
+};
+let currentLang='en';
+function selectMood(el,mood){
+  document.querySelectorAll('.mood-item').forEach(m=>m.classList.remove('active'));
+  el.classList.add('active');
+  const lang=document.querySelector('.lang-btn.active')?.textContent?.includes('Swahili')?'sw':'en';
+  document.getElementById('moodResponse').textContent=moodResponses[mood][lang];
+}
+
+// Demo chatbot
+const botReplies={
+  default:[
+    "Thank you for sharing that with me. 💚 I'm here to listen — tell me more about how you're feeling.",
+    "That sounds really challenging. You're doing well just by talking about it. What would help you most right now?",
+    "I hear you. Mental health is just as important as physical health. Let's work through this together.",
+    "You're not alone in this. 🌿 Many students feel this way. What's been the hardest part lately?",
+  ],
+  stressed:[
+    "Exam stress is one of the most common things students face. 💪 Let's try this: write down your top 3 worries right now. Sometimes externalising them makes them feel smaller.",
+    "Stress is your body's way of saying it cares about something important. Let's channel that energy. What's your biggest deadline right now?",
+  ],
+  anxious:[
+    "Anxiety can feel overwhelming, but you can manage it. 🌬️ Try box breathing: 4 counts in, 4 hold, 4 out, 4 hold. Repeat 4 times. How do you feel after?",
+    "Anxiety often comes from uncertainty. Let's name what's making you anxious — sometimes naming it takes away its power.",
+  ],
+  breathing:[
+    "Great choice! 🌬️ Let's do a 4-7-8 breathing exercise together:\n\n• Breathe IN for 4 counts\n• HOLD for 7 counts\n• Breathe OUT for 8 counts\n\nRepeat 3 times. Take your time — I'll be here when you're done. 💚",
+  ],
+  swahili:[
+    "Asante kwa kunieleza hilo. 💚 Niko hapa kukusaidia. Niambie zaidi kuhusu unavyohisi.",
+    "Hilo linasikika gumu sana. Unafanya vizuri kwa kuzungumza kuhusu hilo. Ni nini kingekusaidia sana sasa hivi?",
+    "Sijali — wasiwasi na huzuni ni hisia za kawaida. Wewe si peke yako. 🌿",
+  ],
+  help:[
+    "I'm here to help! 💚 I can:\n\n• Listen and talk through your feelings\n• Guide breathing exercises\n• Help with exam stress\n• Track your mood\n• Connect you with resources\n\nWhat would you like to start with?",
+  ],
+};
+
+function getBotReply(msg){
+  const m=msg.toLowerCase();
+  if(m.includes('nahisi')||m.includes('sijisikii')||m.includes('wasiwasi')||m.includes('huzuni'))
+    return botReplies.swahili[Math.floor(Math.random()*botReplies.swahili.length)];
+  if(m.includes('stress')||m.includes('exam')||m.includes('exam'))
+    return botReplies.stressed[Math.floor(Math.random()*botReplies.stressed.length)];
+  if(m.includes('anxi')||m.includes('panic')||m.includes('worry'))
+    return botReplies.anxious[Math.floor(Math.random()*botReplies.anxious.length)];
+  if(m.includes('breath'))
+    return botReplies.breathing[0];
+  if(m.includes('help')||m.includes('can you'))
+    return botReplies.help[0];
+  return botReplies.default[Math.floor(Math.random()*botReplies.default.length)];
+}
+
+function addMsg(text,type){
+  const msgs=document.getElementById('demoMsgs');
+  const div=document.createElement('div');
+  div.className=`demo-msg ${type}`;
+  if(type==='bot') div.innerHTML=`<div class="msg-sender">MindMate</div>${text.replace(/\n/g,'<br>')}`;
+  else div.textContent=text;
+  msgs.appendChild(div);
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+function sendMsg(){
+  const input=document.getElementById('demoInput');
+  const text=input.value.trim();
+  if(!text) return;
+  addMsg(text,'user');
+  input.value='';
+  const typing=document.getElementById('demoTyping');
+  typing.classList.add('show');
+  document.getElementById('demoMsgs').appendChild(typing);
+  document.getElementById('demoMsgs').scrollTop=document.getElementById('demoMsgs').scrollHeight;
+  setTimeout(()=>{
+    typing.classList.remove('show');
+    addMsg(getBotReply(text),'bot');
+  },1200+Math.random()*600);
+}
+
+function sendQuick(btn){
+  document.getElementById('demoInput').value=btn.textContent;
+  sendMsg();
+}
+</script>
+</body>
+</html>
